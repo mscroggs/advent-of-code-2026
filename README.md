@@ -12,6 +12,5 @@ cargo run --release --bin part2
 
 ```bash
 cd day{{n}}
-cargo run --release --bin part1 --features test_input
-cargo run --release --bin part2 --features test_input
+cargo test
 ```
