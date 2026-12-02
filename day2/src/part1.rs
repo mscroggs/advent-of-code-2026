@@ -1,9 +1,8 @@
 use std::collections::HashMap;
 use std::fs::File;
-use std::io::{prelude::*, BufReader};
+use std::io::{BufReader, prelude::*};
 
 fn solve(instructions: &str) -> i32 {
-
     let mut positions = HashMap::new();
     positions.insert('r', 0);
     positions.insert('o', 1);

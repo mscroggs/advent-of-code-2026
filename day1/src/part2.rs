@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 use std::fs::File;
-use std::io::{prelude::*, BufReader};
+use std::io::{BufReader, prelude::*};
 
 fn solve(filename: &str) -> i32 {
     let file = File::open(filename).unwrap();
