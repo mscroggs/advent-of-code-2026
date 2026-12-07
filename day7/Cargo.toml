@@ -1,0 +1,11 @@
+[package]
+name = "day7"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+itertools = "0.13.*"
+
+[[bin]]
+name = "part1"
+path = "src/part1.rs"
