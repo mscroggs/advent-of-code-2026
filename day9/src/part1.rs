@@ -2,13 +2,22 @@ use std::fs;
 
 #[derive(Debug, PartialEq)]
 enum Direction {
-    N, E, S, W
+    N,
+    E,
+    S,
+    W,
 }
 
 #[derive(Debug, PartialEq)]
 enum Piece {
-    SE, SW, NW, NE, NS, WE,
-    Unknown, Obstruction
+    SE,
+    SW,
+    NW,
+    NE,
+    NS,
+    WE,
+    Unknown,
+    Obstruction,
 }
 
 impl Piece {
@@ -22,11 +31,13 @@ impl Piece {
             '|' => Piece::NS,
             '.' => Piece::Unknown,
             '#' => Piece::Obstruction,
-            _ => {panic!("Unexpected character: {c}");}
+            _ => {
+                panic!("Unexpected character: {c}");
+            }
         }
     }
     #[allow(unused)]
-    fn to_char(&self) -> char {
+    fn as_char(&self) -> char {
         match self {
             Piece::SE => 'F',
             Piece::SW => '7',
@@ -53,9 +64,11 @@ impl Piece {
 }
 
 fn parse(input: &str) -> Vec<Vec<Piece>> {
-    input.split("\n").filter(|row| !row.is_empty()).map(|row|
-        row.chars().map(|i| Piece::from_char(i)).collect::<Vec<_>>()
-    ).collect::<Vec<_>>()
+    input
+        .split("\n")
+        .filter(|row| !row.is_empty())
+        .map(|row| row.chars().map(Piece::from_char).collect::<Vec<_>>())
+        .collect::<Vec<_>>()
 }
 
 fn remove(list: &mut Vec<Direction>, item: Direction) {
@@ -75,29 +88,33 @@ fn fill_in(input: &str) -> Vec<Vec<Piece>> {
                 if board[i][j] == Piece::Unknown {
                     let mut options = vec![Direction::N, Direction::E, Direction::S, Direction::W];
                     let mut certain = vec![];
-                    if i == 0 || (board[i-1][j] != Piece::Unknown && !board[i-1][j].s()) {
+                    if i == 0 || (board[i - 1][j] != Piece::Unknown && !board[i - 1][j].s()) {
                         remove(&mut options, Direction::N);
                     }
-                    if i + 1 == shape.0 || (board[i+1][j] != Piece::Unknown && !board[i+1][j].n()) {
+                    if i + 1 == shape.0
+                        || (board[i + 1][j] != Piece::Unknown && !board[i + 1][j].n())
+                    {
                         remove(&mut options, Direction::S);
                     }
-                    if j == 0 || (board[i][j-1] != Piece::Unknown && !board[i][j-1].e()) {
+                    if j == 0 || (board[i][j - 1] != Piece::Unknown && !board[i][j - 1].e()) {
                         remove(&mut options, Direction::W);
                     }
-                    if j + 1 == shape.1 || (board[i][j+1] != Piece::Unknown && !board[i][j+1].w()) {
+                    if j + 1 == shape.1
+                        || (board[i][j + 1] != Piece::Unknown && !board[i][j + 1].w())
+                    {
                         remove(&mut options, Direction::E);
                     }
 
-                    if i > 0 && board[i-1][j].s() {
+                    if i > 0 && board[i - 1][j].s() {
                         certain.push(Direction::N);
                     }
-                    if i+1 < shape.0 && board[i+1][j].n() {
+                    if i + 1 < shape.0 && board[i + 1][j].n() {
                         certain.push(Direction::S);
                     }
-                    if j > 0 && board[i][j-1].e() {
+                    if j > 0 && board[i][j - 1].e() {
                         certain.push(Direction::W);
                     }
-                    if j+1 < shape.1 && board[i][j+1].w() {
+                    if j + 1 < shape.1 && board[i][j + 1].w() {
                         certain.push(Direction::E);
                     }
 
@@ -164,7 +181,10 @@ mod test {
     #[test]
     fn part1_test0() {
         let parsed = parse("...#..\n......\nF...F.\nL..7..\n......\n...#..");
-        for (fi, row) in parsed.iter().zip(&["...#..", "......", "F...F.", "L..7..", "......", "...#.."]) {
+        for (fi, row) in parsed
+            .iter()
+            .zip(&["...#..", "......", "F...F.", "L..7..", "......", "...#.."])
+        {
             for (fij, entry) in fi.iter().zip(row.chars()) {
                 assert_eq!(*fij, Piece::from_char(entry));
             }
@@ -172,8 +192,11 @@ mod test {
     }
     #[test]
     fn part1_test1() {
-        let filled = fill_in("...#..\n......\nF...F.\nL..7..\n......\n...#.."); 
-        for (fi, row) in filled.iter().zip(&["F-7#F7", "L.....", "F..JF.",  "L..7..", "F.....", "L-J#LJ"]) {
+        let filled = fill_in("...#..\n......\nF...F.\nL..7..\n......\n...#..");
+        for (fi, row) in filled
+            .iter()
+            .zip(&["F-7#F7", "L.....", "F..JF.", "L..7..", "F.....", "L-J#LJ"])
+        {
             println!();
             for (fij, entry) in fi.iter().zip(row.chars()) {
                 println!("{fij:?} {entry}");
@@ -187,21 +210,39 @@ mod test {
     }
     #[test]
     fn part1_test3() {
-        let filled = fill_in("..........\n.|.F..|...\n..|....-..\n...L.F-..J\nL...#...-.\n.....-...|\n..7#L..|..\n|.........\n..||..-.-.\n..........");
+        let filled = fill_in(
+            "..........\n.|.F..|...\n..|....-..\n...L.F-..J\nL...#...-.\n.....-...|\n..7#L..|..\n|.........\n..||..-.-.\n..........",
+        );
         for row in &filled {
             for entry in row {
-                print!("{}", entry.to_char());
+                print!("{}", entry.as_char());
             }
             println!();
         }
-        for (fi, row) in filled.iter().zip(&["F7F-.....7", "|||F..|L..", "..||FJL-..", "...LJF-..J", "L..7#L..-7", "F..JF-.F7|", "|F7#L..|||", "|||F...JLJ", "||||..---7", "LJLJL----J"]) {
+        for (fi, row) in filled.iter().zip(&[
+            "F7F-.....7",
+            "|||F..|L..",
+            "..||FJL-..",
+            "...LJF-..J",
+            "L..7#L..-7",
+            "F..JF-.F7|",
+            "|F7#L..|||",
+            "|||F...JLJ",
+            "||||..---7",
+            "LJLJL----J",
+        ]) {
             for (fij, entry) in fi.iter().zip(row.chars()) {
                 assert_eq!(*fij, Piece::from_char(entry));
-            }            
+            }
         }
     }
     #[test]
     fn part1_test4() {
-        assert_eq!(solve("..........\n.|.F..|...\n..|....-..\n...L.F-..J\nL...#...-.\n.....-...|\n..7#L..|..\n|.........\n..||..-.-.\n.........."), 1853455);
+        assert_eq!(
+            solve(
+                "..........\n.|.F..|...\n..|....-..\n...L.F-..J\nL...#...-.\n.....-...|\n..7#L..|..\n|.........\n..||..-.-.\n.........."
+            ),
+            1853455
+        );
     }
 }

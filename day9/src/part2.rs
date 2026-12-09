@@ -2,13 +2,22 @@ use std::fs;
 
 #[derive(Debug, PartialEq)]
 enum Direction {
-    N, E, S, W
+    N,
+    E,
+    S,
+    W,
 }
 
 #[derive(Debug, PartialEq, Copy, Clone)]
 enum Piece {
-    SE, SW, NW, NE, NS, WE,
-    Unknown, Obstruction
+    SE,
+    SW,
+    NW,
+    NE,
+    NS,
+    WE,
+    Unknown,
+    Obstruction,
 }
 
 impl Piece {
@@ -22,11 +31,13 @@ impl Piece {
             '|' => Piece::NS,
             '.' => Piece::Unknown,
             '#' => Piece::Obstruction,
-            _ => {panic!("Unexpected character: {c}");}
+            _ => {
+                panic!("Unexpected character: {c}");
+            }
         }
     }
     #[allow(unused)]
-    fn to_char(&self) -> char {
+    fn as_char(&self) -> char {
         match self {
             Piece::SE => 'F',
             Piece::SW => '7',
@@ -53,9 +64,11 @@ impl Piece {
 }
 
 fn parse(input: &str) -> Vec<Vec<Piece>> {
-    input.split("\n").filter(|row| !row.is_empty()).map(|row|
-        row.chars().map(|i| Piece::from_char(i)).collect::<Vec<_>>()
-    ).collect::<Vec<_>>()
+    input
+        .split("\n")
+        .filter(|row| !row.is_empty())
+        .map(|row| row.chars().map(Piece::from_char).collect::<Vec<_>>())
+        .collect::<Vec<_>>()
 }
 
 fn remove(list: &mut Vec<Direction>, item: Direction) {
@@ -71,53 +84,100 @@ fn extend(path: &[(usize, usize)], next: (usize, usize)) -> Vec<(usize, usize)> 
     out
 }
 
-fn find_path(board: &Vec<Vec<Piece>>, path: Vec<(usize, usize)>) -> Option<Vec<(usize, usize)>> {
+fn find_path(
+    board: &[Vec<Piece>],
+    ncells: usize,
+    path: Vec<(usize, usize)>,
+) -> Option<Vec<(usize, usize)>> {
     let last = &path[path.len() - 1];
-    println!("{} / {} {last:?}", path.len(), board.iter().map(|row|
-        row.iter().filter(|i| **i != Piece::Obstruction).count()
-    ).sum::<usize>());
-
-    if path[..path.len() - 1].contains(&(last.0, last.1)) {
-        return None
+    if path.len().is_multiple_of(1000) {
+        println!("{} / {ncells} {last:?}", path.len());
     }
 
-    if path.len() == board.iter().map(|row|
-        row.iter().filter(|i| **i != Piece::Obstruction).count()
-    ).sum() {
+    if last.0 == 0
+        && (last.1 + 1..board[0].len())
+            .filter(|i| !path.contains(&(0, *i)) && board[0][*i] != Piece::Obstruction)
+            .count()
+            > 0
+    {
+        return None;
+    }
+    if last.1 == 0
+        && (0..last.0)
+            .filter(|i| !path.contains(&(*i, 0)) && board[*i][0] != Piece::Obstruction)
+            .count()
+            > 0
+    {
+        return None;
+    }
+    if last.0 + 1 == board.len()
+        && (0..last.1)
+            .filter(|i| {
+                !path.contains(&(board.len() - 1, *i))
+                    && board[board.len() - 1][*i] != Piece::Obstruction
+            })
+            .count()
+            > 0
+    {
+        return None;
+    }
+    if last.1 + 1 == board[0].len()
+        && (last.0..board.len())
+            .filter(|i| {
+                !path.contains(&(*i, board[0].len() - 1))
+                    && board[*i][board[0].len() - 1] != Piece::Obstruction
+            })
+            .count()
+            > 0
+    {
+        return None;
+    }
+
+    if path[..path.len() - 1].contains(&(last.0, last.1)) {
+        return None;
+    }
+
+    if path.len() == ncells {
         return Some(path);
     }
 
     if board[last.0][last.1].s() && path[path.len() - 2] != (last.0 + 1, last.1) {
-        return find_path(board, extend(&path, (last.0 + 1, last.1)));
+        return find_path(board, ncells, extend(&path, (last.0 + 1, last.1)));
     }
     if board[last.0][last.1].n() && last.0 > 0 && path[path.len() - 2] != (last.0 - 1, last.1) {
-        return find_path(board, extend(&path, (last.0 - 1, last.1)));
+        return find_path(board, ncells, extend(&path, (last.0 - 1, last.1)));
     }
     if board[last.0][last.1].e() && path[path.len() - 2] != (last.0, last.1 + 1) {
-        return find_path(board, extend(&path, (last.0, last.1 + 1)));
+        return find_path(board, ncells, extend(&path, (last.0, last.1 + 1)));
     }
     if board[last.0][last.1].w() && last.1 > 0 && path[path.len() - 2] != (last.0, last.1 - 1) {
-        return find_path(board, extend(&path, (last.0, last.1 - 1)));
+        return find_path(board, ncells, extend(&path, (last.0, last.1 - 1)));
     }
 
     if last.0 > 0 && board[last.0 - 1][last.1].s() && path[path.len() - 2] != (last.0 - 1, last.1) {
-        return find_path(board, extend(&path, (last.0 - 1, last.1)));
+        return find_path(board, ncells, extend(&path, (last.0 - 1, last.1)));
     }
-    if last.0 + 1 < board.len() && board[last.0 + 1][last.1].n() && path[path.len() - 2] != (last.0 + 1, last.1) {
-        return find_path(board, extend(&path, (last.0 + 1, last.1)));
+    if last.0 + 1 < board.len()
+        && board[last.0 + 1][last.1].n()
+        && path[path.len() - 2] != (last.0 + 1, last.1)
+    {
+        return find_path(board, ncells, extend(&path, (last.0 + 1, last.1)));
     }
     if last.1 > 0 && board[last.0][last.1 - 1].e() && path[path.len() - 2] != (last.0, last.1 - 1) {
-        return find_path(board, extend(&path, (last.0, last.1 - 1)));
+        return find_path(board, ncells, extend(&path, (last.0, last.1 - 1)));
     }
-    if last.1 + 1 < board[0].len() && board[last.0][last.1 + 1].w() && path[path.len() - 2] != (last.0, last.1 + 1) {
-        return find_path(board, extend(&path, (last.0, last.1 + 1)));
+    if last.1 + 1 < board[0].len()
+        && board[last.0][last.1 + 1].w()
+        && path[path.len() - 2] != (last.0, last.1 + 1)
+    {
+        return find_path(board, ncells, extend(&path, (last.0, last.1 + 1)));
     }
 
     if last.0 > 0
         && !path.contains(&(last.0 - 1, last.1))
         && (board[last.0][last.1] == Piece::Unknown || board[last.0][last.1].n())
         && (board[last.0 - 1][last.1] == Piece::Unknown || board[last.0 - 1][last.1].s())
-        && let Some(p) = find_path(board, extend(&path, (last.0 - 1, last.1)))
+        && let Some(p) = find_path(board, ncells, extend(&path, (last.0 - 1, last.1)))
     {
         return Some(p);
     }
@@ -125,7 +185,7 @@ fn find_path(board: &Vec<Vec<Piece>>, path: Vec<(usize, usize)>) -> Option<Vec<(
         && !path.contains(&(last.0 + 1, last.1))
         && (board[last.0][last.1] == Piece::Unknown || board[last.0][last.1].s())
         && (board[last.0 + 1][last.1] == Piece::Unknown || board[last.0 + 1][last.1].n())
-        && let Some(p) = find_path(board, extend(&path, (last.0 + 1, last.1)))
+        && let Some(p) = find_path(board, ncells, extend(&path, (last.0 + 1, last.1)))
     {
         return Some(p);
     }
@@ -133,7 +193,7 @@ fn find_path(board: &Vec<Vec<Piece>>, path: Vec<(usize, usize)>) -> Option<Vec<(
         && !path.contains(&(last.0, last.1 - 1))
         && (board[last.0][last.1] == Piece::Unknown || board[last.0][last.1].w())
         && (board[last.0][last.1 - 1] == Piece::Unknown || board[last.0][last.1 - 1].e())
-        && let Some(p) = find_path(board, extend(&path, (last.0, last.1 - 1)))
+        && let Some(p) = find_path(board, ncells, extend(&path, (last.0, last.1 - 1)))
     {
         return Some(p);
     }
@@ -141,17 +201,15 @@ fn find_path(board: &Vec<Vec<Piece>>, path: Vec<(usize, usize)>) -> Option<Vec<(
         && !path.contains(&(last.0, last.1 + 1))
         && (board[last.0][last.1] == Piece::Unknown || board[last.0][last.1].e())
         && (board[last.0][last.1 + 1] == Piece::Unknown || board[last.0][last.1 + 1].w())
-        && let Some(p) = find_path(board, extend(&path, (last.0, last.1 + 1)))
+        && let Some(p) = find_path(board, ncells, extend(&path, (last.0, last.1 + 1)))
     {
         return Some(p);
     }
     None
 }
 
-fn fill_in(board: &Vec<Vec<Piece>>) -> Vec<Vec<Piece>> {
-    let mut board = board.iter().map(|row|
-        row.iter().map(|i| *i).collect::<Vec<_>>()
-    ).collect::<Vec<_>>();
+fn fill_in(board: &[Vec<Piece>]) -> Vec<Vec<Piece>> {
+    let mut board = board.iter().map(|row| row.to_vec()).collect::<Vec<_>>();
     let shape = (board.len(), board[0].len());
 
     let mut changed = true;
@@ -163,29 +221,33 @@ fn fill_in(board: &Vec<Vec<Piece>>) -> Vec<Vec<Piece>> {
                 if board[i][j] == Piece::Unknown {
                     let mut options = vec![Direction::N, Direction::E, Direction::S, Direction::W];
                     let mut certain = vec![];
-                    if i == 0 || (board[i-1][j] != Piece::Unknown && !board[i-1][j].s()) {
+                    if i == 0 || (board[i - 1][j] != Piece::Unknown && !board[i - 1][j].s()) {
                         remove(&mut options, Direction::N);
                     }
-                    if i + 1 == shape.0 || (board[i+1][j] != Piece::Unknown && !board[i+1][j].n()) {
+                    if i + 1 == shape.0
+                        || (board[i + 1][j] != Piece::Unknown && !board[i + 1][j].n())
+                    {
                         remove(&mut options, Direction::S);
                     }
-                    if j == 0 || (board[i][j-1] != Piece::Unknown && !board[i][j-1].e()) {
+                    if j == 0 || (board[i][j - 1] != Piece::Unknown && !board[i][j - 1].e()) {
                         remove(&mut options, Direction::W);
                     }
-                    if j + 1 == shape.1 || (board[i][j+1] != Piece::Unknown && !board[i][j+1].w()) {
+                    if j + 1 == shape.1
+                        || (board[i][j + 1] != Piece::Unknown && !board[i][j + 1].w())
+                    {
                         remove(&mut options, Direction::E);
                     }
 
-                    if i > 0 && board[i-1][j].s() {
+                    if i > 0 && board[i - 1][j].s() {
                         certain.push(Direction::N);
                     }
-                    if i+1 < shape.0 && board[i+1][j].n() {
+                    if i + 1 < shape.0 && board[i + 1][j].n() {
                         certain.push(Direction::S);
                     }
-                    if j > 0 && board[i][j-1].e() {
+                    if j > 0 && board[i][j - 1].e() {
                         certain.push(Direction::W);
                     }
-                    if j+1 < shape.1 && board[i][j+1].w() {
+                    if j + 1 < shape.1 && board[i][j + 1].w() {
                         certain.push(Direction::E);
                     }
 
@@ -220,14 +282,29 @@ fn fill_in(board: &Vec<Vec<Piece>>) -> Vec<Vec<Piece>> {
         }
     }
 
-    let path = find_path(&board, vec![(0,0), (1,0)]).unwrap();
+    let path = find_path(
+        &board,
+        board
+            .iter()
+            .map(|row| row.iter().filter(|i| **i != Piece::Obstruction).count())
+            .sum(),
+        vec![(0, 0), (1, 0)],
+    )
+    .unwrap();
 
     for (i, pos) in path.iter().enumerate() {
         if board[pos.0][pos.1] == Piece::Unknown {
-            let pre = if i == 0 { &path[path.len() - 1] } else { &path[i - 1] };
-            let post = if i + 1 == path.len() { &path[0] } else { &path[i + 1] };
-            board[pos.0][pos.1] =
-            if pre.0 + 1 == pos.0 {
+            let pre = if i == 0 {
+                &path[path.len() - 1]
+            } else {
+                &path[i - 1]
+            };
+            let post = if i + 1 == path.len() {
+                &path[0]
+            } else {
+                &path[i + 1]
+            };
+            board[pos.0][pos.1] = if pre.0 + 1 == pos.0 {
                 if post.0 == pos.0 + 1 {
                     Piece::NS
                 } else if post.1 + 1 == pos.1 {
@@ -301,7 +378,10 @@ mod test {
     #[test]
     fn part2_test0() {
         let parsed = parse("...#..\n......\nF...F.\nL..7..\n......\n...#..");
-        for (fi, row) in parsed.iter().zip(&["...#..", "......", "F...F.", "L..7..", "......", "...#.."]) {
+        for (fi, row) in parsed
+            .iter()
+            .zip(&["...#..", "......", "F...F.", "L..7..", "......", "...#.."])
+        {
             for (fij, entry) in fi.iter().zip(row.chars()) {
                 assert_eq!(*fij, Piece::from_char(entry));
             }
@@ -311,7 +391,10 @@ mod test {
     fn part2_test1() {
         let filled = fill_in(&parse("...#..\n......\nF...F.\nL..7..\n......\n...#.."));
 
-        for (fi, row) in filled.iter().zip(&["F-7#F7","L7|FJ|","FJLJFJ","L7F7L7","FJ|L7|","L-J#LJ"]) {
+        for (fi, row) in filled
+            .iter()
+            .zip(&["F-7#F7", "L7|FJ|", "FJLJFJ", "L7F7L7", "FJ|L7|", "L-J#LJ"])
+        {
             println!();
             for (fij, entry) in fi.iter().zip(row.chars()) {
                 println!("{fij:?} {entry}");
@@ -325,6 +408,11 @@ mod test {
     }
     #[test]
     fn part2_test3() {
-        assert_eq!(solve("..........\n.|.F..|...\n..|....-..\n...L.F-..J\nL...#...-.\n.....-...|\n..7#L..|..\n|.........\n..||..-.-.\n.........."), 2663193);
+        assert_eq!(
+            solve(
+                "..........\n.|.F..|...\n..|....-..\n...L.F-..J\nL...#...-.\n.....-...|\n..7#L..|..\n|.........\n..||..-.-.\n.........."
+            ),
+            2663193
+        );
     }
 }
