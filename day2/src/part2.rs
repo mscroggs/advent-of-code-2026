@@ -47,7 +47,7 @@ mod test {
     use super::*;
 
     #[test]
-    fn day1_part2_test() {
+    fn part2_test() {
         assert_eq!(solve("rybryb"), 32);
         assert_eq!(solve("vrvbvg"), 33);
         assert_eq!(solve("groovyyoyo"), 55);

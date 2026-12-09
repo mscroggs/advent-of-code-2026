@@ -56,7 +56,7 @@ mod test {
     use super::*;
 
     #[test]
-    fn day1_part2_test_part1_result() {
+    fn part2_test_part1_result() {
         assert_eq!(
             solve("Seed: abcde\nPassword start: 60\nPassword length: 8", 0),
             "dceacbed"
@@ -64,7 +64,7 @@ mod test {
     }
 
     #[test]
-    fn day1_part2_test() {
+    fn part2_test() {
         assert_eq!(
             solve(
                 "Seed: abcde\nPassword start: 60\nPassword length: 8",

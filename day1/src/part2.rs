@@ -37,7 +37,7 @@ mod test {
     use super::*;
 
     #[test]
-    fn day1_part2_test() {
+    fn part2_test() {
         let solution = solve("test_input");
         assert_eq!(solution, 193050);
     }

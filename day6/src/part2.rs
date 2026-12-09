@@ -172,7 +172,7 @@ mod test {
     use super::*;
 
     #[test]
-    fn day1_part2_test() {
+    fn part2_test() {
         assert_eq!(
             solve(
                 "7-8\n6-9,8\n1-4,6\n5-7,6,2\n9-2,4\n3-1\n8-3",

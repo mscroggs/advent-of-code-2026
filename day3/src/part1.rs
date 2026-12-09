@@ -45,7 +45,7 @@ mod test {
     use super::*;
 
     #[test]
-    fn day1_part1_test() {
+    fn part1_test() {
         assert_eq!(solve("#...#\n.....\n.....\n.....\n#...#"), 1);
         assert_eq!(solve(".#..#\n.....\n.....\n.#..#\n....."), 1);
         assert_eq!(solve(".....\n.....\n.##..\n.##..\n....."), 1);

@@ -35,7 +35,7 @@ mod test {
     use super::*;
 
     #[test]
-    fn day1_part1_test() {
+    fn part1_test() {
         assert_eq!(solve("obbvb"), 16);
         assert_eq!(solve("roygbv"), 11);
         assert_eq!(solve("vbgyor"), 30);

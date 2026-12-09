@@ -32,7 +32,7 @@ mod test {
     use super::*;
 
     #[test]
-    fn day1_part2_test() {
+    fn part2_test() {
         assert_eq!(solve("rgbrgbrgbr"), 3);
         assert_eq!(solve("?rv"), 2);
         assert_eq!(solve("o??v???y"), 5);

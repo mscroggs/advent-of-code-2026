@@ -65,7 +65,7 @@ mod test {
     use super::*;
 
     #[test]
-    fn day1_part2_test() {
+    fn part2_test() {
         assert_eq!(solve("[9] [*9] [/2] [1->9] [oct] [bksp]"), 35332647);
     }
 

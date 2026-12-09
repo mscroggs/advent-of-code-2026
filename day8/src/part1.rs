@@ -33,7 +33,7 @@ mod test {
     use super::*;
 
     #[test]
-    fn day1_part1_test() {
+    fn part1_test() {
         assert_eq!(
             solve("Seed: abcde\nPassword start: 60\nPassword length: 8"),
             "dceacbed"
